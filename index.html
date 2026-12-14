@@ -1519,7 +1519,7 @@
         };
         const catEmoji = { '항공': '✈️', '숙소': '🏨', '렌트카': '🚗', '식당': '🍽️', '관광': '🏯' };
 
-        document.getElementById('bookingList').innerHTML = state.bookings.map(b => `
+        document.getElementById('bookingList').innerHTML = state.bookings.map((b, idx) => `
           <div class="p-3.5 rounded-2xl border border-[#E8DFD1] bg-[#FAF5EC]/60 flex flex-col justify-between gap-2">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
@@ -1536,9 +1536,11 @@
             ${b.memo ? `<p class="text-xs text-[#786C62] leading-relaxed">${escapeHtml(b.memo)}</p>` : ''}
             <div class="flex items-center justify-between pt-2 border-t border-[#E8DFD1]/80 text-xs">
               <span class="font-bold text-[#3A322C]">${b.cost > 0 ? formatKRW(b.cost) : '현장 결제 / 미정'}</span>
-              <div class="flex items-center gap-2">
-                <button type="button" data-edit-booking="${b.id}" class="text-[#2B8A9C] font-semibold hover:underline">수정</button>
-                <button type="button" data-del-booking="${b.id}" class="text-[#D95D4E] font-semibold hover:underline">삭제</button>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-move-booking-up="${b.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#EFE7DA] disabled:opacity-30 text-[#786C62] whitespace-nowrap" title="위로 이동">▲</button>
+                <button type="button" data-move-booking-down="${b.id}" ${idx === state.bookings.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#EFE7DA] disabled:opacity-30 text-[#786C62] whitespace-nowrap" title="아래로 이동">▼</button>
+                <button type="button" data-edit-booking="${b.id}" class="text-[#2B8A9C] font-semibold hover:underline px-1 whitespace-nowrap">수정</button>
+                <button type="button" data-del-booking="${b.id}" class="text-[#D95D4E] font-semibold hover:underline px-1 whitespace-nowrap">삭제</button>
               </div>
             </div>
           </div>
@@ -1559,8 +1561,8 @@
           return;
         }
 
-        container.innerHTML = state.checklist.map(item => `
-          <div class="flex items-start justify-between gap-3 p-3 rounded-2xl border ${item.checked ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/30' : 'bg-white border-[#E8DFD1]'} transition">
+        container.innerHTML = state.checklist.map((item, idx) => `
+          <div class="flex items-start justify-between gap-2 p-3 rounded-2xl border ${item.checked ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/30' : 'bg-white border-[#E8DFD1]'} transition">
             <label class="flex items-start gap-3 flex-1 cursor-pointer min-w-0">
               <input type="checkbox" data-toggle-check="${item.id}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#6B9B7B] rounded cursor-pointer shrink-0" />
               <div class="min-w-0">
@@ -1568,12 +1570,16 @@
                 ${item.memo ? `<p class="text-xs text-[#786C62] mt-1">${escapeHtml(item.memo)}</p>` : ''}
               </div>
             </label>
-            <button type="button" data-del-check="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1.5 py-0.5 shrink-0" title="삭제">✕</button>
+            <div class="flex items-center gap-0.5 shrink-0">
+              <button type="button" data-move-check-up="${item.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="위로 이동">▲</button>
+              <button type="button" data-move-check-down="${item.id}" ${idx === state.checklist.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="아래로 이동">▼</button>
+              <button type="button" data-del-check="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1.5 py-0.5" title="삭제">✕</button>
+            </div>
           </div>
         `).join('');
       }
 
-      function renderShoppingCard(item) {
+      function renderShoppingCard(item, idx = 0, total = 1) {
         const storeLabel = (item.store || '').trim() || '기타';
         return `
           <div class="rounded-2xl border ${item.bought ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/40' : 'bg-[#FAF5EC]/70 border-[#E8DFD1]'} overflow-hidden flex flex-col justify-between">
@@ -1581,11 +1587,15 @@
             <div class="p-3.5 space-y-2 flex-1 flex flex-col justify-between">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <label class="flex items-start gap-2 cursor-pointer flex-1">
+                  <label class="flex items-start gap-2 cursor-pointer flex-1 min-w-0">
                     <input type="checkbox" data-toggle-shop="${item.id}" ${item.bought ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#D95D4E] cursor-pointer shrink-0" />
                     <span class="font-bold text-sm ${item.bought ? 'line-through text-[#786C62]' : 'text-[#3A322C]'}">${escapeHtml(item.name)}</span>
                   </label>
-                  <button type="button" data-del-shop="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E]">✕</button>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-move-shop-up="${item.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#EFE7DA] disabled:opacity-30 text-[11px] text-[#786C62]" title="앞으로 이동">▲</button>
+                    <button type="button" data-move-shop-down="${item.id}" ${idx === total - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#EFE7DA] disabled:opacity-30 text-[11px] text-[#786C62]" title="뒤로 이동">▼</button>
+                    <button type="button" data-del-shop="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1" title="삭제">✕</button>
+                  </div>
                 </div>
                 <div class="flex flex-wrap items-center gap-1.5 mt-2">
                   <span class="text-[11px] px-2 py-0.5 rounded-full bg-white border border-[#E8DFD1] font-semibold text-[#D95D4E]">${escapeHtml(storeLabel)}</span>
@@ -1649,7 +1659,7 @@
                   </h3>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  ${items.map(renderShoppingCard).join('')}
+                  ${items.map((it, idx) => renderShoppingCard(it, idx, items.length)).join('')}
                 </div>
               </div>
             `;
@@ -1658,7 +1668,7 @@
           const filtered = state.shopping.filter(i => ((i.store || '').trim() || '기타') === activeShoppingStore);
           container.innerHTML = `
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-              ${filtered.map(renderShoppingCard).join('')}
+              ${filtered.map((it, idx) => renderShoppingCard(it, idx, filtered.length)).join('')}
             </div>
           `;
         }
@@ -1683,18 +1693,22 @@
           return;
         }
 
-        grid.innerHTML = filtered.map(p => `
+        grid.innerHTML = filtered.map((p, idx) => `
           <div class="group rounded-2xl overflow-hidden border border-[#E8DFD1] bg-white shadow-sm flex flex-col">
             <button type="button" data-open-lightbox="${p.id}" class="relative h-36 w-full bg-[#241F1C] overflow-hidden block text-left">
               <img src="${p.dataUrl}" alt="${escapeHtml(p.caption || p.category)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
               <span class="absolute top-2 left-2 px-2 py-0.5 rounded-full bg-black/60 text-white text-[10px] font-semibold">${escapeHtml(p.day)}</span>
             </button>
-            <div class="p-2.5 flex items-center justify-between gap-1.5">
+            <div class="p-2.5 flex items-center justify-between gap-1">
               <div class="min-w-0">
                 <div class="text-[10px] font-bold text-[#2B8A9C]">${escapeHtml(p.category)}</div>
                 <div class="text-xs text-[#3A322C] truncate">${escapeHtml(p.caption || '메모 없음')}</div>
               </div>
-              <button type="button" data-del-photo="${p.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1 shrink-0" title="삭제">✕</button>
+              <div class="flex items-center gap-0.5 shrink-0">
+                <button type="button" data-move-photo-up="${p.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[10px] text-[#786C62]" title="앞으로 이동">◀</button>
+                <button type="button" data-move-photo-down="${p.id}" ${idx === filtered.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[10px] text-[#786C62]" title="뒤로 이동">▶</button>
+                <button type="button" data-del-photo="${p.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1" title="삭제">✕</button>
+              </div>
             </div>
           </div>
         `).join('');
@@ -2306,6 +2320,21 @@
             openModal('bookingModal');
             return;
           }
+          const upBtn = e.target.closest('[data-move-booking-up]');
+          const downBtn = e.target.closest('[data-move-booking-down]');
+          if (upBtn || downBtn) {
+            const id = upBtn ? upBtn.dataset.moveBookingUp : downBtn.dataset.moveBookingDown;
+            const pos = state.bookings.findIndex(x => x.id === id);
+            const swapPos = upBtn ? pos - 1 : pos + 1;
+            if (pos !== -1 && swapPos >= 0 && swapPos < state.bookings.length) {
+              const tmp = state.bookings[pos];
+              state.bookings[pos] = state.bookings[swapPos];
+              state.bookings[swapPos] = tmp;
+              saveState();
+              renderBookings();
+            }
+            return;
+          }
           const delBtn = e.target.closest('[data-del-booking]');
           if (delBtn) {
             const ok = await askConfirm({
@@ -2361,6 +2390,21 @@
         });
 
         document.getElementById('checklistItems').addEventListener('click', async (e) => {
+          const upBtn = e.target.closest('[data-move-check-up]');
+          const downBtn = e.target.closest('[data-move-check-down]');
+          if (upBtn || downBtn) {
+            const id = upBtn ? upBtn.dataset.moveCheckUp : downBtn.dataset.moveCheckDown;
+            const pos = state.checklist.findIndex(c => c.id === id);
+            const swapPos = upBtn ? pos - 1 : pos + 1;
+            if (pos !== -1 && swapPos >= 0 && swapPos < state.checklist.length) {
+              const tmp = state.checklist[pos];
+              state.checklist[pos] = state.checklist[swapPos];
+              state.checklist[swapPos] = tmp;
+              saveState();
+              renderChecklist();
+            }
+            return;
+          }
           const del = e.target.closest('[data-del-check]');
           if (!del) return;
           const ok = await askConfirm({
@@ -2461,6 +2505,31 @@
         });
 
         shopListEl.addEventListener('click', async (e) => {
+          const upBtn = e.target.closest('[data-move-shop-up]');
+          const downBtn = e.target.closest('[data-move-shop-down]');
+          if (upBtn || downBtn) {
+            const id = upBtn ? upBtn.dataset.moveShopUp : downBtn.dataset.moveShopDown;
+            const target = state.shopping.find(s => s.id === id);
+            if (!target) return;
+            const targetStore = (target.store || '').trim() || '기타';
+            const groupIndices = [];
+            state.shopping.forEach((s, idx) => {
+              const st = (s.store || '').trim() || '기타';
+              if (st === targetStore) groupIndices.push(idx);
+            });
+            const pos = groupIndices.findIndex(i => state.shopping[i].id === id);
+            const swapPos = upBtn ? pos - 1 : pos + 1;
+            if (pos !== -1 && swapPos >= 0 && swapPos < groupIndices.length) {
+              const a = groupIndices[pos];
+              const b = groupIndices[swapPos];
+              const tmp = state.shopping[a];
+              state.shopping[a] = state.shopping[b];
+              state.shopping[b] = tmp;
+              saveState();
+              renderShopping();
+            }
+            return;
+          }
           const del = e.target.closest('[data-del-shop]');
           if (!del) return;
           const ok = await askConfirm({
@@ -2542,6 +2611,27 @@
         });
 
         document.getElementById('photoGrid').addEventListener('click', async (e) => {
+          const upBtn = e.target.closest('[data-move-photo-up]');
+          const downBtn = e.target.closest('[data-move-photo-down]');
+          if (upBtn || downBtn) {
+            const id = upBtn ? upBtn.dataset.movePhotoUp : downBtn.dataset.movePhotoDown;
+            const visibleIndices = [];
+            state.photos.forEach((p, idx) => {
+              if (activePhotoCategory === '전체' || p.category === activePhotoCategory) visibleIndices.push(idx);
+            });
+            const pos = visibleIndices.findIndex(i => state.photos[i].id === id);
+            const swapPos = upBtn ? pos - 1 : pos + 1;
+            if (pos !== -1 && swapPos >= 0 && swapPos < visibleIndices.length) {
+              const a = visibleIndices[pos];
+              const b = visibleIndices[swapPos];
+              const tmp = state.photos[a];
+              state.photos[a] = state.photos[b];
+              state.photos[b] = tmp;
+              saveState();
+              renderPhotos();
+            }
+            return;
+          }
           const del = e.target.closest('[data-del-photo]');
           if (del) {
             const ok = await askConfirm({
