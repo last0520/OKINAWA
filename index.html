@@ -242,6 +242,11 @@
           </div>
         </div>
 
+        <!-- Status Filter Pills (전체 / 미완료 / 완료) -->
+        <div id="checklistStatusPills" class="flex flex-wrap items-center gap-1.5">
+          <!-- Populated by JS -->
+        </div>
+
         <!-- Quick Add Form -->
         <form id="addChecklistForm" class="flex flex-col sm:flex-row gap-2">
           <input id="newChecklistLabel" type="text" placeholder="챙겨야 할 항목을 입력하세요 (예: 아이용 우비 2개)" class="flex-1 px-3.5 py-2 rounded-xl border border-[#E8DFD1] bg-white text-xs sm:text-sm focus:outline-none focus:border-[#2B8A9C]" required />
@@ -971,6 +976,7 @@
       let activeWeatherStep = 3; // 3-hour or 1-hour when live
       let weatherLoading = false;
       let activeChecklistCategory = '전체';
+      let activeChecklistFilter = 'all'; // all | unchecked | checked
       let activeShoppingStore = '전체';
       let activePhotoCategory = '전체';
       let currentLightboxId = null;
@@ -1547,21 +1553,8 @@
         `).join('');
       }
 
-      function renderChecklist() {
-        const done = state.checklist.filter(i => i.checked).length;
-        const total = state.checklist.length;
-        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-
-        document.getElementById('checklistProgressText').textContent = `총 ${total}개 중 ${done}개 완료 (${pct}%)`;
-        document.getElementById('checklistProgressBar').style.width = `${pct}%`;
-
-        const container = document.getElementById('checklistItems');
-        if (state.checklist.length === 0) {
-          container.innerHTML = `<div class="py-6 text-center text-xs text-[#786C62]">등록된 체크리스트 항목이 없습니다.</div>`;
-          return;
-        }
-
-        container.innerHTML = state.checklist.map((item, idx) => `
+      function renderChecklistItemRow(item, idx, groupLength) {
+        return `
           <div class="flex items-start justify-between gap-2 p-3 rounded-2xl border ${item.checked ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/30' : 'bg-white border-[#E8DFD1]'} transition">
             <label class="flex items-start gap-3 flex-1 cursor-pointer min-w-0">
               <input type="checkbox" data-toggle-check="${item.id}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#6B9B7B] rounded cursor-pointer shrink-0" />
@@ -1572,11 +1565,72 @@
             </label>
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" data-move-check-up="${item.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="위로 이동">▲</button>
-              <button type="button" data-move-check-down="${item.id}" ${idx === state.checklist.length - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="아래로 이동">▼</button>
+              <button type="button" data-move-check-down="${item.id}" ${idx === groupLength - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="아래로 이동">▼</button>
               <button type="button" data-del-check="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1.5 py-0.5" title="삭제">✕</button>
             </div>
           </div>
-        `).join('');
+        `;
+      }
+
+      function renderChecklist() {
+        const uncheckedItems = state.checklist.filter(i => !i.checked);
+        const checkedItems = state.checklist.filter(i => i.checked);
+        const done = checkedItems.length;
+        const total = state.checklist.length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('checklistProgressText').textContent = `총 ${total}개 중 ${done}개 완료 (${pct}%)`;
+        document.getElementById('checklistProgressBar').style.width = `${pct}%`;
+
+        const filterTabs = [
+          { id: 'all', label: `전체 (${total})` },
+          { id: 'unchecked', label: `미완료 (${uncheckedItems.length})` },
+          { id: 'checked', label: `완료 (${checkedItems.length})` }
+        ];
+        document.getElementById('checklistStatusPills').innerHTML = filterTabs.map(tab => {
+          const active = activeChecklistFilter === tab.id
+            ? 'bg-[#6B9B7B] text-white border-[#6B9B7B]'
+            : 'bg-white text-[#5B5047] border-[#E8DFD1] hover:bg-[#F4EDE2]';
+          return `<button type="button" data-check-filter="${tab.id}" class="shrink-0 px-3 py-1.5 rounded-full border text-xs font-semibold transition ${active}">${escapeHtml(tab.label)}</button>`;
+        }).join('');
+
+        const container = document.getElementById('checklistItems');
+        if (total === 0) {
+          container.innerHTML = `<div class="py-6 text-center text-xs text-[#786C62]">등록된 체크리스트 항목이 없습니다.</div>`;
+          return;
+        }
+
+        if (activeChecklistFilter === 'unchecked') {
+          if (uncheckedItems.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-xs text-[#4C7A5B] font-semibold">모든 준비를 완료했습니다! 🎉</div>`;
+            return;
+          }
+          container.innerHTML = uncheckedItems.map((item, idx) => renderChecklistItemRow(item, idx, uncheckedItems.length)).join('');
+          return;
+        }
+
+        if (activeChecklistFilter === 'checked') {
+          if (checkedItems.length === 0) {
+            container.innerHTML = `<div class="py-6 text-center text-xs text-[#786C62]">아직 완료된 항목이 없습니다.</div>`;
+            return;
+          }
+          container.innerHTML = checkedItems.map((item, idx) => renderChecklistItemRow(item, idx, checkedItems.length)).join('');
+          return;
+        }
+
+        // 'all' view: unchecked items first, checked items at the back
+        let html = '';
+        if (uncheckedItems.length > 0) {
+          if (checkedItems.length > 0) {
+            html += `<div class="text-[11px] font-bold text-[#5B5047] px-1 pt-1">준비할 항목 (${uncheckedItems.length})</div>`;
+          }
+          html += uncheckedItems.map((item, idx) => renderChecklistItemRow(item, idx, uncheckedItems.length)).join('');
+        }
+        if (checkedItems.length > 0) {
+          html += `<div class="text-[11px] font-bold text-[#4C7A5B] px-1 ${uncheckedItems.length > 0 ? 'pt-3 border-t border-[#E8DFD1]' : 'pt-1'}">✓ 완료된 항목 (${checkedItems.length})</div>`;
+          html += checkedItems.map((item, idx) => renderChecklistItemRow(item, idx, checkedItems.length)).join('');
+        }
+        container.innerHTML = html;
       }
 
       function renderShoppingCard(item, idx = 0, total = 1) {
@@ -2352,6 +2406,13 @@
         });
 
         // Checklist events
+        document.getElementById('checklistStatusPills').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-check-filter]');
+          if (!btn) return;
+          activeChecklistFilter = btn.dataset.checkFilter;
+          renderChecklist();
+        });
+
         document.getElementById('addChecklistForm').addEventListener('submit', async (e) => {
           e.preventDefault();
           const label = document.getElementById('newChecklistLabel').value.trim();
@@ -2394,12 +2455,20 @@
           const downBtn = e.target.closest('[data-move-check-down]');
           if (upBtn || downBtn) {
             const id = upBtn ? upBtn.dataset.moveCheckUp : downBtn.dataset.moveCheckDown;
-            const pos = state.checklist.findIndex(c => c.id === id);
+            const target = state.checklist.find(c => c.id === id);
+            if (!target) return;
+            const sameStatusIndices = [];
+            state.checklist.forEach((c, idx) => {
+              if (Boolean(c.checked) === Boolean(target.checked)) sameStatusIndices.push(idx);
+            });
+            const pos = sameStatusIndices.findIndex(i => state.checklist[i].id === id);
             const swapPos = upBtn ? pos - 1 : pos + 1;
-            if (pos !== -1 && swapPos >= 0 && swapPos < state.checklist.length) {
-              const tmp = state.checklist[pos];
-              state.checklist[pos] = state.checklist[swapPos];
-              state.checklist[swapPos] = tmp;
+            if (pos !== -1 && swapPos >= 0 && swapPos < sameStatusIndices.length) {
+              const a = sameStatusIndices[pos];
+              const b = sameStatusIndices[swapPos];
+              const tmp = state.checklist[a];
+              state.checklist[a] = state.checklist[b];
+              state.checklist[b] = tmp;
               saveState();
               renderChecklist();
             }
