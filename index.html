@@ -53,6 +53,19 @@
       letter-spacing: 0.02em;
     }
 
+    .drag-handle {
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .drag-over-card {
+      outline: 2px dashed #2B8A9C;
+      outline-offset: 2px;
+      background-color: rgba(230, 244, 247, 0.45) !important;
+    }
+    .dragging-card {
+      opacity: 0.5;
+    }
     .tab-btn {
       transition: all 0.2s ease;
     }
@@ -260,45 +273,9 @@
         </div>
       </div>
 
-      <!-- Practical Info Cards (from 기타 Sheet) -->
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div class="washi-card rounded-2xl p-4">
-          <div class="flex items-center gap-2 font-bold text-sm text-[#2B8A9C] mb-2">
-            <i data-lucide="wifi" class="w-4 h-4"></i>
-            <span>로밍 · 통신</span>
-          </div>
-          <ul class="space-y-1.5 text-xs sm:text-sm text-[#3A322C]">
-            <li class="flex items-center justify-between bg-[#FAF5EC] px-2.5 py-1.5 rounded-xl"><span>혁진</span><span class="font-semibold text-[#2B8A9C]">유모비 로밍</span></li>
-            <li class="flex items-center justify-between bg-[#FAF5EC] px-2.5 py-1.5 rounded-xl"><span>은혜</span><span class="font-semibold text-[#2B8A9C]">eSIM</span></li>
-            <li class="flex items-center justify-between bg-[#FAF5EC] px-2.5 py-1.5 rounded-xl"><span>엄마</span><span class="font-semibold text-[#2B8A9C]">통신사 로밍</span></li>
-          </ul>
-        </div>
-        <div class="washi-card rounded-2xl p-4">
-          <div class="flex items-center gap-2 font-bold text-sm text-[#D95D4E] mb-2">
-            <i data-lucide="banknote" class="w-4 h-4"></i>
-            <span>ATM · 현금 출금</span>
-          </div>
-          <div class="space-y-2 text-xs sm:text-sm">
-            <div class="bg-[#FAF5EC] px-3 py-2 rounded-xl">
-              <div class="font-semibold">쏠트래블 (마스터카드)</div>
-              <div class="text-xs text-[#786C62] mt-0.5">출금처: 세븐일레븐, 이온몰 ATM</div>
-            </div>
-            <p class="text-xs text-[#786C62] leading-relaxed">부세나 글라스보트, 만좌모, 코인파킹, 마키시시장은 엔화 현금을 미리 준비하세요.</p>
-          </div>
-        </div>
-        <div class="washi-card rounded-2xl p-4">
-          <div class="flex items-center gap-2 font-bold text-sm text-[#6B9B7B] mb-2">
-            <i data-lucide="store" class="w-4 h-4"></i>
-            <span>주요 마켓 · 쇼핑처</span>
-          </div>
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <span class="px-2.5 py-1 rounded-full bg-[#EAF4ED] text-[#4C7A5B] text-xs font-semibold">맥스밸류</span>
-            <span class="px-2.5 py-1 rounded-full bg-[#EAF4ED] text-[#4C7A5B] text-xs font-semibold">유니온</span>
-            <span class="px-2.5 py-1 rounded-full bg-[#FDF5E3] text-[#9A6D1B] text-xs font-semibold">이온몰 라이카무/차탄</span>
-            <span class="px-2.5 py-1 rounded-full bg-[#FCECE9] text-[#B84335] text-xs font-semibold">돈키호테</span>
-          </div>
-          <p class="text-xs text-[#786C62] mt-2.5 leading-relaxed">그랜드콘서트 호텔 주차는 건물 옆 주차장 이용(만차 대비 인근 코인파킹 확인).</p>
-        </div>
+      <!-- Practical Info Cards (from 기타 Sheet, Editable) -->
+      <div id="practicalInfoGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <!-- Populated by JS -->
       </div>
     </section>
 
@@ -606,6 +583,76 @@
     </div>
   </div>
 
+  <!-- Checklist Edit Modal -->
+  <div id="checklistModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="washi-card rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">✅ 준비물 항목 수정</h3>
+        <button type="button" data-close-modal="checklistModal" class="p-1.5 rounded-full hover:bg-[#F4EDE2]">✕</button>
+      </div>
+      <form id="checklistEditForm" class="space-y-3 text-sm">
+        <input type="hidden" id="checkEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-[#786C62] mb-1">준비물 / 할 일</label>
+          <input id="checkEditLabel" type="text" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white" required />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#786C62] mb-1">메모 (선택)</label>
+          <textarea id="checkEditMemo" rows="2" placeholder="세부 안내나 수량을 입력하세요" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white text-xs"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="checklistModal" class="px-4 py-2 rounded-xl border border-[#E8DFD1] text-xs sm:text-sm font-semibold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#6B9B7B] hover:bg-[#578366] text-white text-xs sm:text-sm font-semibold">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Practical Info Edit Modal -->
+  <div id="practicalInfoModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="washi-card rounded-3xl w-full max-w-md p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="practicalModalTitle" class="text-base font-bold">정보 수정</h3>
+        <button type="button" data-close-modal="practicalInfoModal" class="p-1.5 rounded-full hover:bg-[#F4EDE2]">✕</button>
+      </div>
+      <form id="practicalInfoForm" class="space-y-3 text-sm">
+        <input type="hidden" id="practicalEditSection" />
+        <div id="practicalRoamingFields" class="hidden space-y-2">
+          <label class="block text-xs font-semibold text-[#786C62]">가족별 로밍 · 통신 (한 줄에 하나씩 "이름: 내용")</label>
+          <textarea id="practicalRoamingText" rows="4" placeholder="혁진: 유모비 로밍&#10;은혜: eSIM&#10;엄마: 통신사 로밍" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white text-xs sm:text-sm"></textarea>
+        </div>
+        <div id="practicalAtmFields" class="hidden space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#786C62] mb-1">카드 / 출금 수단</label>
+            <input id="practicalAtmTitle" type="text" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#786C62] mb-1">출금처 안내</label>
+            <input id="practicalAtmSub" type="text" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#786C62] mb-1">현금 필요 장소 메모</label>
+            <textarea id="practicalAtmNote" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white text-xs"></textarea>
+          </div>
+        </div>
+        <div id="practicalMarketsFields" class="hidden space-y-2.5">
+          <div>
+            <label class="block text-xs font-semibold text-[#786C62] mb-1">주요 마켓 · 쇼핑처 (쉼표로 구분)</label>
+            <input id="practicalMarketsTags" type="text" placeholder="맥스밸류, 유니온, 이온몰, 돈키호테" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#786C62] mb-1">주차 / 이용 메모</label>
+            <textarea id="practicalMarketsNote" rows="2" class="w-full px-3 py-2 rounded-xl border border-[#E8DFD1] bg-white text-xs"></textarea>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="practicalInfoModal" class="px-4 py-2 rounded-xl border border-[#E8DFD1] text-xs sm:text-sm font-semibold">취소</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#2B8A9C] hover:bg-[#227382] text-white text-xs sm:text-sm font-semibold">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Share & Sync Modal -->
   <div id="shareModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="washi-card rounded-3xl w-full max-w-md max-h-[90vh] overflow-y-auto p-5 space-y-4">
@@ -843,7 +890,27 @@
             { id: 'sh-1', name: '오키나와 과자 (베니이모 타르트 · 친스코 등)', store: '국제거리', price: '', memo: '스프레드시트 쇼핑 시트 기본 항목', bought: false, photo: '' }
           ],
           photos: [],
+          practicalInfo: createDefaultPracticalInfo(),
           weather: createDefaultWeather()
+        };
+      }
+
+      function createDefaultPracticalInfo() {
+        return {
+          roaming: [
+            { name: '혁진', value: '유모비 로밍' },
+            { name: '은혜', value: 'eSIM' },
+            { name: '엄마', value: '통신사 로밍' }
+          ],
+          atm: {
+            title: '쏠트래블 (마스터카드)',
+            sub: '출금처: 세븐일레븐, 이온몰 ATM',
+            note: '부세나 글라스보트, 만좌모, 코인파킹, 마키시시장은 엔화 현금을 미리 준비하세요.'
+          },
+          markets: {
+            tags: ['맥스밸류', '유니온', '이온몰 라이카무/차탄', '돈키호테'],
+            note: '그랜드콘서트 호텔 주차는 건물 옆 주차장 이용(만차 대비 인근 코인파킹 확인).'
+          }
         };
       }
 
@@ -1156,6 +1223,7 @@
             checklist: state.checklist,
             shopping: state.shopping,
             photos: state.photos,
+            practicalInfo: state.practicalInfo || createDefaultPracticalInfo(),
             updatedAt: state.updatedAt || Date.now(),
             updatedBy: CLIENT_ID
           };
@@ -1221,6 +1289,7 @@
               checklist: Array.isArray(remote.checklist) ? remote.checklist : [],
               shopping: Array.isArray(remote.shopping) ? remote.shopping : [],
               photos: Array.isArray(remote.photos) ? remote.photos : [],
+              practicalInfo: remote.practicalInfo && remote.practicalInfo.roaming ? remote.practicalInfo : (state.practicalInfo || createDefaultPracticalInfo()),
               weather: keepWeather,
               updatedAt: remoteTs || Date.now()
             };
@@ -1283,7 +1352,8 @@
           bookings: obj.bookings,
           checklist: obj.checklist,
           shopping: obj.shopping.map(item => ({ ...item, photo: '' })),
-          photos: []
+          photos: [],
+          practicalInfo: obj.practicalInfo || createDefaultPracticalInfo()
         };
         const json = JSON.stringify(slim);
         const bytes = new TextEncoder().encode(json);
@@ -1314,7 +1384,9 @@
                 bookings: Array.isArray(payload.bookings) ? payload.bookings : createDefaultState().bookings,
                 checklist: Array.isArray(payload.checklist) ? payload.checklist : createDefaultState().checklist,
                 shopping: Array.isArray(payload.shopping) ? payload.shopping : [],
-                photos: Array.isArray(payload.photos) ? payload.photos : []
+                photos: Array.isArray(payload.photos) ? payload.photos : [],
+                practicalInfo: payload.practicalInfo && payload.practicalInfo.roaming ? payload.practicalInfo : createDefaultPracticalInfo(),
+                weather: createDefaultWeather()
               };
               document.getElementById('sharedBanner').classList.remove('hidden');
               saveState();
@@ -1331,6 +1403,7 @@
             const parsed = JSON.parse(saved);
             if (parsed && Array.isArray(parsed.schedule)) {
               if (!parsed.weather || !parsed.weather.days) parsed.weather = createDefaultWeather();
+              if (!parsed.practicalInfo || !parsed.practicalInfo.roaming) parsed.practicalInfo = createDefaultPracticalInfo();
               state = parsed;
               syncDayMetaFromWeather();
               return;
@@ -1442,20 +1515,33 @@
 
         listEl.innerHTML = dayItems.map((item, idx) => {
           const isMove = item.title === '이동';
+          const wx = getWeatherForScheduleItem(item);
+          const wxRain = wx && (wx.precip > 0 || wx.pop >= 60);
+          const wxBadge = wx ? `
+            <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border font-medium ${wxRain ? 'bg-[#E6F4F7] text-[#1F6A78] border-[#2B8A9C]/35' : 'bg-[#FAF5EC] text-[#5B5047] border-[#E8DFD1]'}" title="tenki.jp 기준 (강수확률 ${wx.pop}%)">
+              <span>${wx.icon}</span>
+              <span>${escapeHtml(wx.desc)}</span>
+              <span>· ${escapeHtml(wx.temp)}</span>
+              <span>· ☔${wx.precip}mm</span>
+            </span>` : '';
           return `
-            <div class="washi-card rounded-2xl p-3.5 sm:p-4 transition overflow-hidden ${isMove ? 'bg-[#FAF5EC]/80 border-dashed' : ''}">
+            <div draggable="true" data-sched-card-id="${item.id}" class="sched-card washi-card rounded-2xl p-3.5 sm:p-4 transition overflow-hidden ${isMove ? 'bg-[#FAF5EC]/80 border-dashed' : ''}">
               <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
                 <div class="flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-3 flex-1 min-w-0">
-                  <div class="flex sm:block items-center justify-between gap-2">
-                    <div class="inline-flex sm:block items-center gap-1.5 text-center px-2.5 py-1 sm:py-1.5 rounded-xl ${isMove ? 'bg-[#EFE7DA] text-[#786C62]' : 'bg-[#FCECE9] text-[#D95D4E]'} sm:min-w-[78px]">
-                      <div class="text-xs font-bold leading-tight">${escapeHtml(item.start)}</div>
-                      <div class="text-[11px] opacity-75">~ ${escapeHtml(item.end)}</div>
+                  <div class="flex sm:flex-row items-center justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span data-sched-drag-handle="${item.id}" class="drag-handle cursor-grab active:cursor-grabbing text-[#A5988C] hover:text-[#3A322C] px-1 py-1 rounded-lg hover:bg-[#F4EDE2] text-sm leading-none shrink-0" title="드래그하여 순서 변경">⋮⋮</span>
+                      <div class="inline-flex sm:block items-center gap-1.5 text-center px-2.5 py-1 sm:py-1.5 rounded-xl ${isMove ? 'bg-[#EFE7DA] text-[#786C62]' : 'bg-[#FCECE9] text-[#D95D4E]'} sm:min-w-[78px]">
+                        <div class="text-xs font-bold leading-tight">${escapeHtml(item.start)}</div>
+                        <div class="text-[11px] opacity-75">~ ${escapeHtml(item.end)}</div>
+                      </div>
                     </div>
                     ${item.est > 0 ? `<span class="sm:hidden text-xs px-2.5 py-0.5 rounded-full bg-[#FDF5E3] text-[#9A6D1B] font-semibold">예상 ${formatKRW(item.est)}</span>` : ''}
                   </div>
                   <div class="min-w-0 flex-1 break-words">
-                    <div class="flex flex-wrap items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <h3 class="font-bold text-[15px] sm:text-base text-[#3A322C]">${escapeHtml(item.title)}</h3>
+                      ${wxBadge}
                       ${item.est > 0 ? `<span class="hidden sm:inline-block text-[11px] px-2 py-0.5 rounded-full bg-[#FDF5E3] text-[#9A6D1B] font-semibold">예상 ${formatKRW(item.est)}</span>` : ''}
                     </div>
                     ${item.detail ? `<p class="text-[13px] sm:text-sm text-[#5B5047] mt-1 leading-relaxed break-words">${escapeHtml(item.detail)}</p>` : ''}
@@ -1555,19 +1641,88 @@
 
       function renderChecklistItemRow(item, idx, groupLength) {
         return `
-          <div class="flex items-start justify-between gap-2 p-3 rounded-2xl border ${item.checked ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/30' : 'bg-white border-[#E8DFD1]'} transition">
-            <label class="flex items-start gap-3 flex-1 cursor-pointer min-w-0">
-              <input type="checkbox" data-toggle-check="${item.id}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#6B9B7B] rounded cursor-pointer shrink-0" />
-              <div class="min-w-0">
-                <div class="text-xs sm:text-sm font-semibold ${item.checked ? 'line-through text-[#786C62]' : 'text-[#3A322C]'}">${escapeHtml(item.label)}</div>
-                ${item.memo ? `<p class="text-xs text-[#786C62] mt-1">${escapeHtml(item.memo)}</p>` : ''}
-              </div>
-            </label>
+          <div draggable="true" data-check-row-id="${item.id}" data-check-checked="${item.checked ? '1' : '0'}" class="check-row flex items-start justify-between gap-2 p-3 rounded-2xl border ${item.checked ? 'bg-[#EAF4ED]/50 border-[#6B9B7B]/30' : 'bg-white border-[#E8DFD1]'} transition">
+            <div class="flex items-start gap-2 flex-1 min-w-0">
+              <span data-check-drag-handle="${item.id}" class="drag-handle cursor-grab active:cursor-grabbing text-[#A5988C] hover:text-[#3A322C] px-0.5 py-0.5 rounded hover:bg-[#F4EDE2] text-sm leading-none shrink-0 mt-0.5" title="드래그하여 순서 변경">⋮⋮</span>
+              <label class="flex items-start gap-2.5 flex-1 cursor-pointer min-w-0">
+                <input type="checkbox" data-toggle-check="${item.id}" ${item.checked ? 'checked' : ''} class="mt-0.5 w-4 h-4 accent-[#6B9B7B] rounded cursor-pointer shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs sm:text-sm font-semibold ${item.checked ? 'line-through text-[#786C62]' : 'text-[#3A322C]'}">${escapeHtml(item.label)}</div>
+                  ${item.memo ? `<p class="text-xs text-[#786C62] mt-1">${escapeHtml(item.memo)}</p>` : ''}
+                </div>
+              </label>
+            </div>
             <div class="flex items-center gap-0.5 shrink-0">
               <button type="button" data-move-check-up="${item.id}" ${idx === 0 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="위로 이동">▲</button>
               <button type="button" data-move-check-down="${item.id}" ${idx === groupLength - 1 ? 'disabled' : ''} class="p-1 rounded-lg hover:bg-[#F4EDE2] disabled:opacity-30 text-[11px] text-[#786C62]" title="아래로 이동">▼</button>
+              <button type="button" data-edit-check="${item.id}" class="px-1.5 py-0.5 rounded-lg bg-[#FAF5EC] hover:bg-[#EFE7DA] text-[11px] font-semibold text-[#5B5047]" title="수정">수정</button>
               <button type="button" data-del-check="${item.id}" class="text-xs text-[#786C62] hover:text-[#D95D4E] px-1.5 py-0.5" title="삭제">✕</button>
             </div>
+          </div>
+        `;
+      }
+
+      function renderPracticalInfo() {
+        const grid = document.getElementById('practicalInfoGrid');
+        if (!grid) return;
+        const info = state.practicalInfo || createDefaultPracticalInfo();
+        const roamingRows = (info.roaming || []).map(r => `
+          <li class="flex items-center justify-between bg-[#FAF5EC] px-2.5 py-1.5 rounded-xl gap-2">
+            <span class="truncate">${escapeHtml(r.name)}</span>
+            <span class="font-semibold text-[#2B8A9C] shrink-0">${escapeHtml(r.value)}</span>
+          </li>
+        `).join('');
+        const atm = info.atm || createDefaultPracticalInfo().atm;
+        const markets = info.markets || createDefaultPracticalInfo().markets;
+        const tagColors = [
+          'bg-[#EAF4ED] text-[#4C7A5B]',
+          'bg-[#EAF4ED] text-[#4C7A5B]',
+          'bg-[#FDF5E3] text-[#9A6D1B]',
+          'bg-[#FCECE9] text-[#B84335]'
+        ];
+        const tagHtml = (markets.tags || []).map((t, i) => `
+          <span class="px-2.5 py-1 rounded-full ${tagColors[i % tagColors.length]} text-xs font-semibold">${escapeHtml(t)}</span>
+        `).join('');
+
+        grid.innerHTML = `
+          <div class="washi-card rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 font-bold text-sm text-[#2B8A9C]">
+                <i data-lucide="wifi" class="w-4 h-4"></i>
+                <span>로밍 · 통신</span>
+              </div>
+              <button type="button" data-edit-practical="roaming" class="px-2 py-0.5 rounded-lg bg-[#FAF5EC] hover:bg-[#EFE7DA] text-[11px] font-semibold text-[#5B5047]">수정</button>
+            </div>
+            <ul class="space-y-1.5 text-xs sm:text-sm text-[#3A322C]">
+              ${roamingRows || '<li class="text-xs text-[#786C62]">등록된 정보가 없습니다.</li>'}
+            </ul>
+          </div>
+          <div class="washi-card rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 font-bold text-sm text-[#D95D4E]">
+                <i data-lucide="banknote" class="w-4 h-4"></i>
+                <span>ATM · 현금 출금</span>
+              </div>
+              <button type="button" data-edit-practical="atm" class="px-2 py-0.5 rounded-lg bg-[#FAF5EC] hover:bg-[#EFE7DA] text-[11px] font-semibold text-[#5B5047]">수정</button>
+            </div>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="bg-[#FAF5EC] px-3 py-2 rounded-xl">
+                <div class="font-semibold">${escapeHtml(atm.title)}</div>
+                ${atm.sub ? `<div class="text-xs text-[#786C62] mt-0.5">${escapeHtml(atm.sub)}</div>` : ''}
+              </div>
+              ${atm.note ? `<p class="text-xs text-[#786C62] leading-relaxed">${escapeHtml(atm.note)}</p>` : ''}
+            </div>
+          </div>
+          <div class="washi-card rounded-2xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 font-bold text-sm text-[#6B9B7B]">
+                <i data-lucide="store" class="w-4 h-4"></i>
+                <span>주요 마켓 · 쇼핑처</span>
+              </div>
+              <button type="button" data-edit-practical="markets" class="px-2 py-0.5 rounded-lg bg-[#FAF5EC] hover:bg-[#EFE7DA] text-[11px] font-semibold text-[#5B5047]">수정</button>
+            </div>
+            <div class="flex flex-wrap gap-1.5 mt-2">${tagHtml}</div>
+            ${markets.note ? `<p class="text-xs text-[#786C62] mt-2.5 leading-relaxed">${escapeHtml(markets.note)}</p>` : ''}
           </div>
         `;
       }
@@ -1779,6 +1934,48 @@
         return { icon: '⛅', desc: '구름 많음' };
       }
 
+      let tenkiWeatherCache = null;
+
+      function getWeatherForScheduleItem(item) {
+        if (!item || !item.start) return null;
+        const m = String(item.start).trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!m) return null;
+        const hour = Math.min(23, Math.max(0, parseInt(m[1], 10)));
+        const min = Math.min(59, Math.max(0, parseInt(m[2], 10)));
+        const dateKey = DAY_DATE_KEYS[item.day];
+        if (!dateKey) return null;
+        const region = Number(item.day) <= 2 ? 'nago' : 'naha';
+
+        let wxSource = tenkiWeatherCache;
+        if (!wxSource) {
+          if (state.weather && (!state.weather.isLive || state.weather.sourceId === 'tenki')) {
+            wxSource = state.weather;
+          } else {
+            wxSource = createDefaultWeather();
+          }
+        }
+        const slots = wxSource && wxSource.days && wxSource.days[dateKey] && wxSource.days[dateKey][region];
+        if (!slots || slots.length === 0) return null;
+
+        if (typeof slots[0].hour === 'number') {
+          const targetHour = hour + min / 60;
+          let best = slots[0];
+          let bestDiff = Math.abs(slots[0].hour - targetHour);
+          for (let i = 1; i < slots.length; i++) {
+            const diff = Math.abs(slots[i].hour - targetHour);
+            if (diff < bestDiff) {
+              best = slots[i];
+              bestDiff = diff;
+            }
+          }
+          return best;
+        }
+        if (hour < 6) return slots[0];
+        if (hour < 12) return slots[1] || slots[0];
+        if (hour < 18) return slots[2] || slots[slots.length - 1];
+        return slots[3] || slots[slots.length - 1];
+      }
+
       function syncDayMetaFromWeather() {
         const w = state.weather;
         if (!w || !w.isLive || !w.days) return;
@@ -1871,6 +2068,9 @@
             isLive: true,
             days
           };
+          if (srcCfg.id === 'tenki') {
+            tenkiWeatherCache = state.weather;
+          }
           syncDayMetaFromWeather();
           saveState();
           showToast(`${srcCfg.name} 기준으로 최신 날씨를 불러왔습니다!`);
@@ -2088,6 +2288,7 @@
         renderItinerary();
         renderBookings();
         renderChecklist();
+        renderPracticalInfo();
         renderShopping();
         renderPhotos();
         renderWeather();
@@ -2289,6 +2490,104 @@
           }
         });
 
+        function reorderScheduleItems(fromId, toId) {
+          if (!fromId || !toId || fromId === toId) return;
+          const dayIndices = [];
+          state.schedule.forEach((s, idx) => { if (s.day === activeDay) dayIndices.push(idx); });
+          const dayItems = dayIndices.map(i => state.schedule[i]);
+          const fromPos = dayItems.findIndex(s => s.id === fromId);
+          const toPos = dayItems.findIndex(s => s.id === toId);
+          if (fromPos === -1 || toPos === -1 || fromPos === toPos) return;
+          const [moved] = dayItems.splice(fromPos, 1);
+          dayItems.splice(toPos, 0, moved);
+          dayIndices.forEach((origIdx, k) => { state.schedule[origIdx] = dayItems[k]; });
+          saveState();
+          renderItinerary();
+        }
+
+        let draggedSchedId = null;
+        schedListEl.addEventListener('dragstart', (e) => {
+          const card = e.target.closest('[data-sched-card-id]');
+          if (!card) return;
+          draggedSchedId = card.dataset.schedCardId;
+          card.classList.add('dragging-card');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', draggedSchedId);
+          }
+        });
+        schedListEl.addEventListener('dragover', (e) => {
+          const card = e.target.closest('[data-sched-card-id]');
+          if (!card || !draggedSchedId) return;
+          e.preventDefault();
+          schedListEl.querySelectorAll('.drag-over-card').forEach(el => {
+            if (el !== card) el.classList.remove('drag-over-card');
+          });
+          if (card.dataset.schedCardId !== draggedSchedId) {
+            card.classList.add('drag-over-card');
+          }
+        });
+        schedListEl.addEventListener('dragleave', (e) => {
+          const card = e.target.closest('[data-sched-card-id]');
+          if (card && !card.contains(e.relatedTarget)) {
+            card.classList.remove('drag-over-card');
+          }
+        });
+        schedListEl.addEventListener('drop', (e) => {
+          const card = e.target.closest('[data-sched-card-id]');
+          if (!card || !draggedSchedId) return;
+          e.preventDefault();
+          const toId = card.dataset.schedCardId;
+          schedListEl.querySelectorAll('.drag-over-card, .dragging-card').forEach(el => el.classList.remove('drag-over-card', 'dragging-card'));
+          const fromId = draggedSchedId;
+          draggedSchedId = null;
+          reorderScheduleItems(fromId, toId);
+        });
+        schedListEl.addEventListener('dragend', () => {
+          draggedSchedId = null;
+          schedListEl.querySelectorAll('.drag-over-card, .dragging-card').forEach(el => el.classList.remove('drag-over-card', 'dragging-card'));
+        });
+
+        // Mobile touch pointer drag-and-drop for schedule
+        let touchSchedFromId = null;
+        let touchSchedToId = null;
+        schedListEl.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return;
+          const handle = e.target.closest('[data-sched-drag-handle]');
+          if (!handle) return;
+          e.preventDefault();
+          touchSchedFromId = handle.dataset.schedDragHandle;
+          touchSchedToId = null;
+          const card = handle.closest('[data-sched-card-id]');
+          if (card) card.classList.add('dragging-card');
+          if (handle.setPointerCapture) {
+            try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+        schedListEl.addEventListener('pointermove', (e) => {
+          if (!touchSchedFromId) return;
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const overCard = el ? el.closest('[data-sched-card-id]') : null;
+          schedListEl.querySelectorAll('.drag-over-card').forEach(c => c.classList.remove('drag-over-card'));
+          if (overCard && overCard.dataset.schedCardId !== touchSchedFromId) {
+            overCard.classList.add('drag-over-card');
+            touchSchedToId = overCard.dataset.schedCardId;
+          } else {
+            touchSchedToId = null;
+          }
+        });
+        const finishTouchSched = () => {
+          if (!touchSchedFromId) return;
+          const fromId = touchSchedFromId;
+          const toId = touchSchedToId;
+          touchSchedFromId = null;
+          touchSchedToId = null;
+          schedListEl.querySelectorAll('.drag-over-card, .dragging-card').forEach(c => c.classList.remove('drag-over-card', 'dragging-card'));
+          if (toId && toId !== fromId) reorderScheduleItems(fromId, toId);
+        };
+        schedListEl.addEventListener('pointerup', finishTouchSched);
+        schedListEl.addEventListener('pointercancel', finishTouchSched);
+
         schedListEl.addEventListener('change', (e) => {
           const inp = e.target.closest('.actual-spend-input');
           if (!inp) return;
@@ -2474,6 +2773,16 @@
             }
             return;
           }
+          const editBtn = e.target.closest('[data-edit-check]');
+          if (editBtn) {
+            const item = state.checklist.find(c => c.id === editBtn.dataset.editCheck);
+            if (!item) return;
+            document.getElementById('checkEditId').value = item.id;
+            document.getElementById('checkEditLabel').value = item.label || '';
+            document.getElementById('checkEditMemo').value = item.memo || '';
+            openModal('checklistModal');
+            return;
+          }
           const del = e.target.closest('[data-del-check]');
           if (!del) return;
           const ok = await askConfirm({
@@ -2487,6 +2796,206 @@
           saveState();
           renderAll();
           showToast('항목을 삭제했습니다.');
+        });
+
+        document.getElementById('checklistEditForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const id = document.getElementById('checkEditId').value;
+          const label = document.getElementById('checkEditLabel').value.trim();
+          if (!id || !label) return;
+          const item = state.checklist.find(c => c.id === id);
+          if (!item) return;
+          item.label = label;
+          item.memo = document.getElementById('checkEditMemo').value.trim();
+          saveState();
+          renderAll();
+          closeModal('checklistModal');
+          showToast('준비물 항목을 수정했습니다.');
+        });
+
+        // Checklist drag-and-drop (desktop + mobile touch)
+        function reorderChecklistItems(fromId, toId) {
+          if (!fromId || !toId || fromId === toId) return;
+          const fromItem = state.checklist.find(c => c.id === fromId);
+          const toItem = state.checklist.find(c => c.id === toId);
+          if (!fromItem || !toItem) return;
+          if (Boolean(fromItem.checked) !== Boolean(toItem.checked)) return;
+          const status = Boolean(fromItem.checked);
+          const sameStatusIndices = [];
+          state.checklist.forEach((c, idx) => {
+            if (Boolean(c.checked) === status) sameStatusIndices.push(idx);
+          });
+          const groupItems = sameStatusIndices.map(i => state.checklist[i]);
+          const fromPos = groupItems.findIndex(c => c.id === fromId);
+          const toPos = groupItems.findIndex(c => c.id === toId);
+          if (fromPos === -1 || toPos === -1 || fromPos === toPos) return;
+          const [moved] = groupItems.splice(fromPos, 1);
+          groupItems.splice(toPos, 0, moved);
+          sameStatusIndices.forEach((origIdx, k) => { state.checklist[origIdx] = groupItems[k]; });
+          saveState();
+          renderChecklist();
+        }
+
+        const chkContainer = document.getElementById('checklistItems');
+        let draggedCheckId = null;
+        let draggedCheckStatus = null;
+        chkContainer.addEventListener('dragstart', (e) => {
+          const row = e.target.closest('[data-check-row-id]');
+          if (!row) return;
+          draggedCheckId = row.dataset.checkRowId;
+          draggedCheckStatus = row.dataset.checkChecked;
+          row.classList.add('dragging-card');
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', draggedCheckId);
+          }
+        });
+        chkContainer.addEventListener('dragover', (e) => {
+          const row = e.target.closest('[data-check-row-id]');
+          if (!row || !draggedCheckId) return;
+          if (row.dataset.checkChecked !== draggedCheckStatus) return;
+          e.preventDefault();
+          chkContainer.querySelectorAll('.drag-over-card').forEach(el => {
+            if (el !== row) el.classList.remove('drag-over-card');
+          });
+          if (row.dataset.checkRowId !== draggedCheckId) {
+            row.classList.add('drag-over-card');
+          }
+        });
+        chkContainer.addEventListener('dragleave', (e) => {
+          const row = e.target.closest('[data-check-row-id]');
+          if (row && !row.contains(e.relatedTarget)) {
+            row.classList.remove('drag-over-card');
+          }
+        });
+        chkContainer.addEventListener('drop', (e) => {
+          const row = e.target.closest('[data-check-row-id]');
+          if (!row || !draggedCheckId) return;
+          if (row.dataset.checkChecked !== draggedCheckStatus) return;
+          e.preventDefault();
+          const toId = row.dataset.checkRowId;
+          chkContainer.querySelectorAll('.drag-over-card, .dragging-card').forEach(el => el.classList.remove('drag-over-card', 'dragging-card'));
+          const fromId = draggedCheckId;
+          draggedCheckId = null;
+          draggedCheckStatus = null;
+          reorderChecklistItems(fromId, toId);
+        });
+        chkContainer.addEventListener('dragend', () => {
+          draggedCheckId = null;
+          draggedCheckStatus = null;
+          chkContainer.querySelectorAll('.drag-over-card, .dragging-card').forEach(el => el.classList.remove('drag-over-card', 'dragging-card'));
+        });
+
+        let touchCheckFromId = null;
+        let touchCheckStatus = null;
+        let touchCheckToId = null;
+        chkContainer.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'mouse') return;
+          const handle = e.target.closest('[data-check-drag-handle]');
+          if (!handle) return;
+          e.preventDefault();
+          const row = handle.closest('[data-check-row-id]');
+          if (!row) return;
+          touchCheckFromId = handle.dataset.checkDragHandle;
+          touchCheckStatus = row.dataset.checkChecked;
+          touchCheckToId = null;
+          row.classList.add('dragging-card');
+          if (handle.setPointerCapture) {
+            try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+          }
+        });
+        chkContainer.addEventListener('pointermove', (e) => {
+          if (!touchCheckFromId) return;
+          const el = document.elementFromPoint(e.clientX, e.clientY);
+          const overRow = el ? el.closest('[data-check-row-id]') : null;
+          chkContainer.querySelectorAll('.drag-over-card').forEach(r => r.classList.remove('drag-over-card'));
+          if (overRow && overRow.dataset.checkRowId !== touchCheckFromId && overRow.dataset.checkChecked === touchCheckStatus) {
+            overRow.classList.add('drag-over-card');
+            touchCheckToId = overRow.dataset.checkRowId;
+          } else {
+            touchCheckToId = null;
+          }
+        });
+        const finishTouchCheck = () => {
+          if (!touchCheckFromId) return;
+          const fromId = touchCheckFromId;
+          const toId = touchCheckToId;
+          touchCheckFromId = null;
+          touchCheckStatus = null;
+          touchCheckToId = null;
+          chkContainer.querySelectorAll('.drag-over-card, .dragging-card').forEach(r => r.classList.remove('drag-over-card', 'dragging-card'));
+          if (toId && toId !== fromId) reorderChecklistItems(fromId, toId);
+        };
+        chkContainer.addEventListener('pointerup', finishTouchCheck);
+        chkContainer.addEventListener('pointercancel', finishTouchCheck);
+
+        // Practical Info edit modal events
+        document.getElementById('practicalInfoGrid').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-edit-practical]');
+          if (!btn) return;
+          const sec = btn.dataset.editPractical;
+          const info = state.practicalInfo || createDefaultPracticalInfo();
+          document.getElementById('practicalEditSection').value = sec;
+          document.getElementById('practicalRoamingFields').classList.toggle('hidden', sec !== 'roaming');
+          document.getElementById('practicalAtmFields').classList.toggle('hidden', sec !== 'atm');
+          document.getElementById('practicalMarketsFields').classList.toggle('hidden', sec !== 'markets');
+
+          if (sec === 'roaming') {
+            document.getElementById('practicalModalTitle').textContent = '📶 로밍 · 통신 수정';
+            document.getElementById('practicalRoamingText').value = (info.roaming || [])
+              .map(r => `${r.name}: ${r.value}`)
+              .join('\n');
+          } else if (sec === 'atm') {
+            document.getElementById('practicalModalTitle').textContent = '💴 ATM · 현금 출금 수정';
+            const atm = info.atm || createDefaultPracticalInfo().atm;
+            document.getElementById('practicalAtmTitle').value = atm.title || '';
+            document.getElementById('practicalAtmSub').value = atm.sub || '';
+            document.getElementById('practicalAtmNote').value = atm.note || '';
+          } else if (sec === 'markets') {
+            document.getElementById('practicalModalTitle').textContent = '🏪 주요 마켓 · 쇼핑처 수정';
+            const markets = info.markets || createDefaultPracticalInfo().markets;
+            document.getElementById('practicalMarketsTags').value = (markets.tags || []).join(', ');
+            document.getElementById('practicalMarketsNote').value = markets.note || '';
+          }
+          openModal('practicalInfoModal');
+        });
+
+        document.getElementById('practicalInfoForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!state.practicalInfo) state.practicalInfo = createDefaultPracticalInfo();
+          const sec = document.getElementById('practicalEditSection').value;
+          if (sec === 'roaming') {
+            const lines = document.getElementById('practicalRoamingText').value
+              .split('\n')
+              .map(l => l.trim())
+              .filter(Boolean);
+            state.practicalInfo.roaming = lines.map(line => {
+              const idx = line.indexOf(':');
+              if (idx !== -1) {
+                return { name: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() };
+              }
+              return { name: line, value: '' };
+            });
+          } else if (sec === 'atm') {
+            state.practicalInfo.atm = {
+              title: document.getElementById('practicalAtmTitle').value.trim(),
+              sub: document.getElementById('practicalAtmSub').value.trim(),
+              note: document.getElementById('practicalAtmNote').value.trim()
+            };
+          } else if (sec === 'markets') {
+            state.practicalInfo.markets = {
+              tags: document.getElementById('practicalMarketsTags').value
+                .split(',')
+                .map(t => t.trim())
+                .filter(Boolean),
+              note: document.getElementById('practicalMarketsNote').value.trim()
+            };
+          }
+          saveState();
+          renderPracticalInfo();
+          if (window.lucide) lucide.createIcons();
+          closeModal('practicalInfoModal');
+          showToast('여행 참고 정보를 수정했습니다.');
         });
 
         // Shopping events
